@@ -1,0 +1,33 @@
+name: Update offers
+
+on:
+  schedule:
+    - cron: '17 5 * * *' # every day, 06:17 in Tunis
+  push:
+    branches: [main]
+    paths: [picked.json, bundled.json, update_offers.py]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python update_offers.py
+      - name: Save the new list
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add offers.json
+          git diff --cached --quiet || git commit -m 'Update offers'
+          git pull --rebase
+          git push

@@ -1,0 +1,130 @@
+{
+ "tendanz": {
+  "src": "https://stage.tn/offres/full-stack-web-development-intern",
+  "co": "Tendanz"
+ },
+ "cafpi": {
+  "src": "https://stage.tn/offres/refonte-de-lespace-client-front-et-back",
+  "co": "CAFPI Tunisie"
+ },
+ "novacture": {
+  "src": "https://stage.tn/offres/ai-full-stack-engineer",
+  "co": "Novacture"
+ },
+ "minotore5": {
+  "src": "https://stage.tn/offres/developpement-dun-studio-de-simulation-de-trading-sur-options",
+  "co": "Minotore"
+ },
+ "minotore2": {
+  "src": "https://stage.tn/offres/nova-des-agents-ia-au-service-des-equipes-techniques-et-metier",
+  "co": "Minotore"
+ },
+ "ats2": {
+  "src": "https://stage.tn/offres/refonte-et-finalisation-dune-application-devaluation-et-de-feedback",
+  "co": "ATS Digital"
+ },
+ "ats4": {
+  "src": "https://stage.tn/offres/agent-ia-de-support-pour-une-plateforme-de-flottes-pneumatiques",
+  "co": "ATS Digital"
+ },
+ "pearls": {
+  "src": "https://stage.tn/offres/ai-software-engineer",
+  "co": "Pearls Consulting"
+ },
+ "moonside": {
+  "src": "https://files.thetunisianengineers.com/pfe_books_2027/Tunisia/PFE%20Book%20-%202027%20-%20Moonside.pdf",
+  "co": "Moonside"
+ },
+ "cds": {
+  "src": "https://www.tanitjobs.com/job/2089269/stages-pfe-2027-d%C3%A9veloppement-d-applications-4-sujets/",
+  "co": "CDS"
+ },
+ "smartech": {
+  "src": "https://www.tanitjobs.com/job/2085931/stage-pfe-d%C3%A9veloppement-d-une-application-mobile-avec-des-fonctionnalit%C3%A9s-ia-avanc%C3%A9es/",
+  "co": "Smartech Tunisie"
+ },
+ "builtforyou": {
+  "src": "https://itjob.tn/offres-emploi/pfe-2027-ai-full-stack-engineering-55",
+  "co": "BuiltForYou"
+ },
+ "vertex": {
+  "src": "https://stage.tn/offres/plateforme-web-de-recrutement",
+  "co": "Vertex Systems"
+ },
+ "honevr": {
+  "src": "https://stage.tn/offres/application-mobile-compagnon-eleve-et-parent",
+  "co": "Hone VR"
+ },
+ "beprime": {
+  "src": "https://stage.tn/offres/intelligent-traveler-tracking-platform",
+  "co": "BePrimeTech"
+ },
+ "persista": {
+  "src": "https://stage.tn/offres/full-stack-saas-une-application-plusieurs-organisations-des-donnees-isolees",
+  "co": "Persista Technology"
+ },
+ "bestlab": {
+  "src": "https://www.tanitjobs.com/job/2088792/stagiaire-pfe-d%C3%A9veloppeur-se-mobile-android-ios-h-f-flutter-react-native-r%C3%A9f-lwvsz-technop%C3%B4le-el-ghazala/",
+  "co": "Bestlab"
+ },
+ "proxym": {
+  "src": "https://stage.tn/offres/ai-personal-financial-assistant",
+  "co": "Proxym"
+ },
+ "kamka": {
+  "src": "https://stage.tn/offres/solutions-developer",
+  "co": "Kamka IT"
+ },
+ "spovio": {
+  "src": "https://stage.tn/offres/spovio-mobile",
+  "co": "Spovio"
+ },
+ "talentx": {
+  "src": "https://www.tanitjobs.com/job/2090043/offre-de-stage-r%C3%A9mun%C3%A9r%C3%A9-d%C3%A9veloppeur-se-d-applications-mobiles/",
+  "co": "Talent X Education"
+ },
+ "gpro": {
+  "src": "https://stage.tn/offres/gpro-vision-application-mobile-de-pilotage-et-daide-a-la-decision",
+  "co": "GPRO Consulting"
+ },
+ "devura": {
+  "src": "https://stage.tn/offres/devura-erp-stock-rh-facturation-et-assistant-ia",
+  "co": "Devura"
+ },
+ "beedigital": {
+  "src": "https://stage.tn/offres/application-mobile-flutter-de-e-learning-android-ios",
+  "co": "BeeDigital"
+ },
+ "tradrly": {
+  "src": "https://stage.tn/offres/application-mobile-9anouni",
+  "co": "Tradrly IT Solutions"
+ },
+ "codetemple": {
+  "src": "https://www.code-temple.com/",
+  "co": "Code Temple"
+ },
+ "singleton": {
+  "src": "https://singleton-solution.com/pfe",
+  "co": "Singleton"
+ },
+ "medius": {
+  "src": "https://career.medius.com/jobs/8833389-pfe-2027-rd-08-single-use-and-single-merchant-expense-cards",
+  "co": "Medius"
+ },
+ "waycare": {
+  "src": "https://stage.tn/offres/migration-securisation-de-lapplication-mobile",
+  "co": "WayCare"
+ },
+ "trinova": {
+  "src": "https://stage.tn/offres/developpement-mobile",
+  "co": "Trinovatech"
+ },
+ "2n": {
+  "src": "https://stage.tn/offres/application-mobile-react-native",
+  "co": "2N Solution"
+ },
+ "watin": {
+  "src": "https://www.tanitjobs.com/job/2080950/stagiaire-pfe-en-d%C3%A9veloppement-web-h-f-front-end-et-back-end-javascript-php-react-laravel-lafayette/",
+  "co": "Watin"
+ }
+}
