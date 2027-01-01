@@ -2,7 +2,8 @@
 
 1. Finds new computer science internships in Tunisia on the sites of SOURCES.
 2. Re-reads every known offer to pick up new end dates and removals.
-3. Adds the offers of picked.json, chosen by hand from other sites.
+3. Asks Himalayas for fully remote internships abroad that accept people living in Tunisia.
+4. Adds the offers of picked.json, chosen by hand from other sites.
 
 Only pages allowed by each site's robots.txt are read, slowly. LinkedIn and
 EmploiTunisie do not allow it, so they are left out. A page or a site that cannot
@@ -38,6 +39,9 @@ SOURCES = {
     'Keejob': ('https://www.keejob.com/sitemap-jobs.xml', 'https://www.keejob.com/offres-emploi/'),
     'ITJob': ('https://itjob.tn/sitemap.xml', 'https://itjob.tn/offres-emploi/'),
 }
+# Public API. Its terms (himalayas.app/terms#api): keep the apply link unchanged, name Himalayas
+# as the source, drop expired jobs, and show the jobs only in one's own app.
+HIMALAYAS = 'https://himalayas.app/jobs/api/search'
 MAX_PER_COMPANY = 4
 MAX_NEW_PAGES = 120  # per site and per run, newest first; the rest waits for the next run
 MAX_AGE_DAYS = 60    # listings not touched for longer are ignored
@@ -67,6 +71,14 @@ NOT_COMPUTING = (r'marketing|commercial|business develop|ressources humaines|\br
                  r'|communication|community|content|contenu|r[ée]seaux sociaux|branding|embarqu|embedded|\bfpga\b|\brf\b|antenna|power management'
                  r'|acoustic|m[ée]cani|[ée]lectri|[ée]lectroni|automatisme|g[ée]nie civil|robot|logisti|qualit[ée]|t[ée]l[ée]com|voyage|touris|commerce|graphi|hydrauli|simulink|matlab|\b3d\b|\bexcel\b|socket|innovation'
                  r'|g[ée]nie industriel|\bseo\b|\baudit\b|stm32|qhse|contr[ôo]le de gestion|quality management|energy meter|\btax\b')
+# Work from home all the time, as opposed to some days
+FULL_REMOTE = (r'(?:100 ?%|fully|full|enti[èe]rement|totalement|compl[èe]tement)[ -](?:en |[àa] )?(?:remote|t[ée]l[ée]travail|distance)'
+               r'|t[ée]l[ée]travail (?:complet|total|[àa] 100)|remote from anywhere|work from anywhere')
+COUNTRIES = {'FR': 'France', 'KR': 'South Korea', 'MA': 'Morocco', 'DE': 'Germany', 'BE': 'Belgium', 'CH': 'Switzerland', 'CA': 'Canada',
+             'US': 'the United States', 'GB': 'the United Kingdom', 'AE': 'the United Arab Emirates', 'LU': 'Luxembourg', 'IT': 'Italy', 'ES': 'Spain'}
+# The applicant pays: not an internship
+FEES = r'[àa] la charge du candidat|frais (?:de certification|d.inscription|de dossier)|(?:registration|application|training|certification) fee'
+PARTLY_REMOTE = r'\bhybrid|on-?site|pr[ée]sentiel|vor ort|\d ?(?:jours?|days?)[^.\n]{0,30}(?:semaine|week|t[ée]l[ée]travail|remote)'
 WRONG_KIND = r"stage d.[ée]t[ée]|summer|alternance|ouvrier|initiation|\bcdi\b|\bcivp\b|formateur|\bbts\b|\bbtp\b"
 
 
@@ -150,8 +162,10 @@ def place(job):
     return html.unescape(str(addr.get('addressLocality') or addr.get('addressRegion') or 'Tunisia')), str(country)
 
 
-def build(site, url, job, today):
-    """Turn a posting into an app offer, or return None when it does not fit."""
+def build(site, url, job, today, checked=False):
+    """Turn a posting into an app offer, or return None when it does not fit.
+
+    `checked`: the topic was already accepted by the caller."""
     title = re.sub(r'\s+', ' ', html.unescape(html.unescape(job.get('title') or ''))).strip()
     body = text(html.unescape(job.get('description') or ''))
     low = f'{title}\n{body}'.lower()
@@ -159,14 +173,22 @@ def build(site, url, job, today):
     city, country = place(job)
     if not title or not company:
         return None
-    if country and country.upper() not in ('TN', 'TUNISIA', 'TUNISIE'):
-        return None
+    abroad = bool(country) and country.upper() not in ('TN', 'TUNISIA', 'TUNISIE')
+    # Sites also set TELECOMMUTE for two days a week at home, so the text has the last word
+    full_remote = re.search(FULL_REMOTE, low) or (job.get('jobLocationType') == 'TELECOMMUTE' and not re.search(PARTLY_REMOTE, low))
+    if abroad and not (re.search(FULL_REMOTE, low) or (full_remote and city == 'Tunisia')):
+        return None  # no travel: entirely from home, in its own words or with no office city given
+    if abroad:
+        city = f'Fully remote, company in {COUNTRIES.get(country.upper(), country)}'
     if 'INTERN' not in str(job.get('employmentType') or '').upper() and not re.search(INTERNSHIP, low):
+        return None
+
+    if re.search(FEES, low):
         return None
 
     skills = [name for name, rx in SKILLS.items() if re.search(rx, low)]
     main = [s for s in skills if s not in MINOR]
-    if not right_topic(title, bool(main)):
+    if not checked and not right_topic(title, bool(main)):
         return None
     fit = 3 if len(main) >= 2 else 2 if main else 1
 
@@ -192,13 +214,57 @@ def build(site, url, job, today):
     remote = job.get('jobLocationType') == 'TELECOMMUTE' or re.search(r'télétravail|\bremote\b|à distance|hybrid', low)
     return {
         'id': f'{plain(site).replace(" ", "")}-{slug}'[:120], 'auto': True, 'site': site, 'added': today, 'lst': True,
-        'co': company, 'title': title, 'city': city + (', remote possible' if remote else ''), 'country': 'Tunisia',
+        'co': company, 'title': title, 'city': city + ('' if abroad else ', fully remote' if full_remote else ', remote possible' if remote else ''),
+        'country': 'International' if abroad else 'Tunisia',
         'pay': 'Paid, check the offer' if paid else 'Unpaid' if unpaid else 'Pay not stated',
         'payKind': 'paid' if paid else 'unknown', 'fit': fit, 'stack': ', '.join(skills) or 'See the offer',
         'skills': main + [s for s in skills if s in MINOR], 'why': summary, 'apply': apply, 'src': url,
         'lang': 'en' if english else 'fr', 'dur': 'see the offer', 'start': 'see the offer',
         'deadline': end_date(job), 'note': None, 'own': False, 'noletter': False,
     }
+
+
+def himalayas(today):
+    """Fully remote computing internships open to people living in Tunisia, or None when the API fails."""
+    jobs = {}
+    try:
+        for page in range(1, 11):
+            found = json.loads(get(f'{HIMALAYAS}?employment_type=Intern&country=TN&page={page}'))['jobs']
+            if not found:
+                break
+            jobs.update((j['guid'], j) for j in found)
+            time.sleep(1)
+    except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError, KeyError) as e:
+        print(f'Himalayas: unavailable ({e})')
+        return None
+    offers = []
+    for j in jobs.values():
+        title = re.sub(r'\s+', ' ', html.unescape(j['title'])).strip()
+        body = text(html.unescape(j.get('description') or ''))
+        low = f'{title}\n{body}'.lower()
+        english = len(re.findall(r'\b(?:the|and|with|for)\b', low))
+        french = len(re.findall(r'\b(?:le|la|les|des|et|pour)\b', low))
+        german = len(re.findall(r'\b(?:und|der|die|das|mit)\b', low))
+        software = re.search(r'software|developer|d[ée]veloppeu', title.lower()) and not re.search(WRONG_KIND, title.lower())
+        end = dt.datetime.fromtimestamp(j['expiryDate'], dt.timezone.utc).date().isoformat()
+        if (not (software or right_topic(title, False)) or german > max(english, french) or end < today
+                or re.search(PARTLY_REMOTE, low) or re.search(r'enrolled in a ph\.?d|ph\.?d (?:student|candidate|intern)', low)):
+            continue
+        offer = build('Himalayas', j['applicationLink'], {
+            'title': title, 'description': j.get('description'), 'employmentType': 'INTERN', 'jobLocationType': 'TELECOMMUTE',
+            'hiringOrganization': {'name': j['companyName']}, 'validThrough': end}, today, checked=True)
+        if not offer:
+            continue
+        only_here = j.get('locationRestrictions') == ['Tunisia']
+        offer.update(id=f"himalayas-{plain(j['guid'].split('/companies/')[-1]).replace(' ', '-')}"[:120],
+                     city='Fully remote, Tunisia' if only_here else 'Fully remote',
+                     country='Tunisia' if only_here else 'International', src=j['guid'],
+                     apply={'t': 'link', 'url': j['applicationLink'], 'label': 'Apply on Himalayas'})
+        if j.get('minSalary'):
+            period = {'hourly': 'hour', 'weekly': 'week', 'fortnightly': 'two weeks', 'monthly': 'month'}.get(j.get('salaryPeriod'), 'year')
+            offer.update(pay=f"From {j['minSalary']:,} {j.get('currency') or ''} per {period}".replace('  ', ' '), payKind='paid')
+        offers.append(offer)
+    return offers
 
 
 def key(url):
@@ -230,6 +296,12 @@ def main():
     today = dt.datetime.now(dt.timezone.utc).date().isoformat()
     state = load(OUT, {'dates': {}, 'closed': [], 'seen': [], 'offers': []})
     known_auto = [o for o in state['offers'] if o.get('auto')]
+    abroad = himalayas(today)
+    if abroad is not None:  # the API gives the full list each time, so it replaces the old one
+        since = {o['id']: o['added'] for o in known_auto}
+        for o in abroad:
+            o['added'] = since.get(o['id'], today)
+        known_auto = [o for o in known_auto if o['site'] != 'Himalayas']
     picked = load(PICKED, {'offers': [], 'closed': []})
     bundled = load(BUNDLED, {})  # id -> {src, co}
     seen = set(state['seen'])
@@ -282,7 +354,7 @@ def main():
         status, job = pages.get(o['src'], ('error', None))
         if status == 'ok':
             o['deadline'] = end_date(job) or o['deadline']
-        if status != 'gone' and right_topic(o['title'], o['fit'] > 1) and (not o['deadline'] or o['deadline'] >= today):
+        if status != 'gone' and (o['site'] == 'Himalayas' or right_topic(o['title'], o['fit'] > 1)) and (not o['deadline'] or o['deadline'] >= today):
             offers.append(o)
 
     # 2. New offers
@@ -309,7 +381,10 @@ def main():
             offers.append(o)
             added += 1
 
-    # 3. Offers picked by hand, never listed twice
+    # 3. Fully remote offers from abroad
+    offers += [o for o in abroad or [] if not any(same_offer(o, x) for x in offers)]
+
+    # 4. Offers picked by hand, never listed twice
     listed = {key(x['src']) for x in offers + list(bundled.values())}
     by_hand = [o for o in picked['offers']
                if key(o['src']) not in listed and (not o.get('deadline') or o['deadline'] >= today)]
@@ -319,7 +394,7 @@ def main():
     down = {s for s, (urls, _, _) in visits.items() if urls is None}
     result = {
         'checked': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
-        'sites': [s for s in SOURCES if s not in down],
+        'sites': [s for s in SOURCES if s not in down] + (['Himalayas'] if abroad is not None else []),
         'dates': {k: v for k, v in dates.items() if k in bundled},
         'closed': sorted((closed & set(bundled)) | set(picked['closed'])),
         'offers': by_hand + offers,
@@ -330,6 +405,7 @@ def main():
         errors = sum(status == 'error' for status, _ in site_pages.values())
         print(f'{site}: {len(urls or [])} listed, {len(new)} new pages read, {errors} unreadable, '
               f'{sum(o["site"] == site for o in offers)} offers kept')
+    print(f"Himalayas: {sum(o['site'] == 'Himalayas' for o in offers)} offers kept")
     print(f'{added} added, {len(offers)} automatic, {len(by_hand)} picked, {len(result["closed"])} closed')
 
 

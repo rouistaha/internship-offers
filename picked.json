@@ -1,4 +1,65 @@
 {
- "offers": [],
+ "offers": [
+  {
+   "auto": false,
+   "added": "2027-01-01",
+   "lst": false,
+   "city": "Fully remote",
+   "country": "International",
+   "payKind": "paid",
+   "lang": "en",
+   "own": false,
+   "noletter": true,
+   "program": true,
+   "id": "pick-lfx-cncf-2027-term1",
+   "site": "CNCF",
+   "co": "Linux Foundation (CNCF)",
+   "title": "LFX Mentorship 2027, Term 1",
+   "pay": "Paid stipend, the amount depends on your country",
+   "fit": 1,
+   "stack": "Cloud native open source: Kubernetes, Go, Docker and web projects",
+   "why": "Work on an open source project with a mentor for 12 weeks, paid and from home. Applications open on 3 February.",
+   "apply": {
+    "t": "link",
+    "url": "https://mentorship.lfx.linuxfoundation.org/",
+    "label": "Open LFX Mentorship"
+   },
+   "src": "https://github.com/cncf/mentoring/issues/2060",
+   "dur": "12 weeks",
+   "start": "8 March 2027",
+   "deadline": "2027-02-16",
+   "note": "Applications are open from 3 to 16 February 2027, according to the planned schedule. The projects are published just before. You can apply to up to three. This is a mentorship, so ask your school first whether it can count as a PFE."
+  },
+  {
+   "auto": false,
+   "added": "2027-01-01",
+   "lst": false,
+   "city": "Fully remote",
+   "country": "International",
+   "payKind": "paid",
+   "lang": "en",
+   "own": false,
+   "noletter": true,
+   "program": true,
+   "id": "pick-gsoc-2027",
+   "site": "Google",
+   "co": "Google Summer of Code",
+   "title": "Google Summer of Code 2027",
+   "pay": "750 to 3,000 USD in Tunisia, depending on project size",
+   "fit": 2,
+   "stack": "Open source projects in many languages, including web, mobile and AI",
+   "why": "Build a feature for an open source project with a mentor, paid and fully online. Applications open on 15 March.",
+   "apply": {
+    "t": "link",
+    "url": "https://summerofcode.withgoogle.com/",
+    "label": "Open Summer of Code"
+   },
+   "src": "https://developers.google.com/open-source/gsoc/timeline",
+   "dur": "8 to 22 weeks",
+   "start": "May 2027",
+   "deadline": "2027-03-30",
+   "note": "Applications are open from 15 to 30 March 2027. Contact the project you like before that and make a small contribution. Google says this is not an internship, so it may not count as a PFE. Ask your school first."
+  }
+ ],
  "closed": []
 }
